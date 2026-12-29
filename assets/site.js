@@ -1,0 +1,136 @@
+// eighty five website, trial3_291226.
+// 1. "Open now" line and today's row in the hours table, in Melbourne time, from the hours the build wrote on <body>.
+// 2. Hides a dated notice (holiday hours) once its last day has passed.
+// 3. On the menu page, lights up Food or Drinks, whichever you are in.
+// 4. On the menu page, a tapped photo opens big, with the rest of that item's photos to swipe through.
+// The site works without this file: every page already shows the full hours and the whole menu.
+(function () {
+  'use strict';
+  var H;
+  try { H = JSON.parse(document.body.getAttribute('data-hours')); } catch (e) { H = null; }
+
+  function clock(t) {
+    var p = t.split(':'), h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+    return (h % 12 || 12) + (m ? ':' + (m < 10 ? '0' : '') + m : '') + (h < 12 ? 'am' : 'pm');
+  }
+  function mins(t) { var p = t.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  // Melbourne's date, weekday and minutes past midnight, whatever the visitor's own clock says.
+  function melbourne(offsetDays) {
+    var parts = new Intl.DateTimeFormat('en-AU', {
+      timeZone: H.tz, weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date());
+    var g = {};
+    for (var i = 0; i < parts.length; i++) g[parts[i].type] = parts[i].value;
+    var d = new Date(Date.UTC(+g.year, +g.month - 1, +g.day + (offsetDays || 0)));
+    var names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    return {
+      date: d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()),
+      day: names[d.getUTCDay()],
+      now: (parseInt(g.hour, 10) % 24) * 60 + parseInt(g.minute, 10)
+    };
+  }
+  function hoursFor(day) {
+    for (var i = 0; i < H.special.length; i++) {
+      var s = H.special[i];
+      if (day.date >= s.from && day.date <= s.to) return [s.opens, s.closes];
+    }
+    return H.days[day.day] || null;
+  }
+
+  function hoursUi() {
+    if (!H || !window.Intl) return;
+    var today = melbourne(0), tomorrow = melbourne(1), h = hoursFor(today), next = hoursFor(tomorrow);
+
+    var rows = document.querySelectorAll('tr[data-day="' + today.day + '"]');
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].className = 'is-today';
+      if (h) rows[i].cells[1].textContent = clock(h[0]) + ' to ' + clock(h[1]);
+    }
+    var dated = document.querySelectorAll('[data-until]');
+    for (var j = 0; j < dated.length; j++) {
+      if (today.date > dated[j].getAttribute('data-until')) dated[j].hidden = true;
+    }
+
+    var line = document.querySelector('[data-status]'), text = document.querySelector('[data-status-text]');
+    if (!line || !text) return;
+    if (h && today.now >= mins(h[0]) && today.now < mins(h[1])) {
+      line.className += ' is-open';
+      text.textContent = 'Open now · closes ' + clock(h[1]);
+    } else if (h && today.now < mins(h[0])) {
+      text.textContent = 'Closed · opens ' + clock(h[0]) + ' today';
+    } else if (next) {
+      text.textContent = 'Closed · opens ' + clock(next[0]) + ' tomorrow';
+    }
+  }
+
+  function menuUi() {
+    var tabs = document.querySelectorAll('.menu-nav .tabs a'), drinks = document.getElementById('drinks');
+    if (tabs.length !== 2 || !drinks) return;
+    function mark() {
+      var on = drinks.getBoundingClientRect().top < window.innerHeight * 0.4 ? 1 : 0;
+      tabs[on].className = 'is-on';
+      tabs[1 - on].className = '';
+    }
+    window.addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+
+  function photosUi() {
+    var links = document.querySelectorAll('.mi-pic[data-photos]');
+    if (!links.length || !window.HTMLDialogElement) return;   // very old browsers just follow the link to the big photo
+    function make(tag, cls, words) { var x = document.createElement(tag); x.className = cls; if (words) x.setAttribute('aria-label', words); if (tag === 'button') x.type = 'button'; return x; }
+    var box = make('dialog', 'viewer'), strip = make('div', 'viewer-strip'), foot = make('div', 'viewer-foot'), name = make('p', 'viewer-name'), count = make('p', 'viewer-count');
+    var shut = make('button', 'viewer-btn viewer-shut', 'Close'), prev = make('button', 'viewer-btn viewer-prev', 'Previous photo'), next = make('button', 'viewer-btn viewer-next', 'Next photo'), total = 0;
+    shut.textContent = '\u00d7'; prev.textContent = '\u2039'; next.textContent = '\u203a';
+    strip.tabIndex = -1;
+    count.setAttribute('aria-live', 'polite');
+    foot.appendChild(name); foot.appendChild(count);
+    [strip, foot, prev, next, shut].forEach(function (x) { box.appendChild(x); });
+    document.body.appendChild(box);
+
+    function at() { return Math.round(strip.scrollLeft / (strip.clientWidth || 1)); }
+    function show() {
+      var n = at();
+      count.textContent = total > 1 ? (n + 1) + ' of ' + total : '';
+      // dimmed, not disabled: a disabled button that has the focus swallows the arrow keys
+      prev.setAttribute('aria-disabled', n <= 0); next.setAttribute('aria-disabled', n >= total - 1);
+    }
+    function go(by) { strip.scrollTo({ left: (at() + by) * strip.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    function open(link) {
+      var list = link.getAttribute('data-photos').split(' '), title = link.getAttribute('data-name');
+      total = list.length;
+      strip.textContent = '';
+      list.forEach(function (src, i) {
+        var im = document.createElement('img');
+        im.src = src; im.width = 1000; im.height = 1000;
+        im.alt = title + (total > 1 ? ', photo ' + (i + 1) + ' of ' + total : '');
+        strip.appendChild(im);
+      });
+      name.textContent = title;
+      box.setAttribute('aria-label', title);
+      prev.hidden = next.hidden = total < 2;
+      box.showModal();
+      document.documentElement.classList.add('viewer-on');
+      strip.scrollLeft = 0;
+      show();
+    }
+    for (var i = 0; i < links.length; i++) links[i].addEventListener('click', function (ev) {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      ev.preventDefault();
+      open(this);
+    });
+    strip.addEventListener('scroll', show, { passive: true });
+    prev.addEventListener('click', function () { go(-1); });
+    next.addEventListener('click', function () { go(1); });
+    shut.addEventListener('click', function () { box.close(); });
+    box.addEventListener('click', function (ev) { if (ev.target === box) box.close(); });
+    box.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); } if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); } });
+    box.addEventListener('close', function () { document.documentElement.classList.remove('viewer-on'); });
+  }
+
+  try { photosUi(); } catch (e) { /* a tapped photo still opens as a plain picture */ }
+  try { hoursUi(); } catch (e) { /* the page already shows the full hours */ }
+  try { menuUi(); } catch (e) { /* the menu reads fine without it */ }
+})();

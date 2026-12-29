@@ -1,0 +1,20 @@
+{
+ "name": "eighty five",
+ "short_name": "eighty five",
+ "start_url": "/",
+ "display": "browser",
+ "background_color": "#E4D8C4",
+ "theme_color": "#1B1A18",
+ "icons": [
+  {
+   "src": "/apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
