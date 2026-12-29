@@ -1,7 +1,8 @@
 // eighty five website, trial3_291226.
 // 1. "Open now" line and today's row in the hours table, in Melbourne time, from the hours the build wrote on <body>.
 // 2. Hides a dated notice (holiday hours) once its last day has passed.
-// 3. On the menu page, shows which section you are in.
+// 3. On the menu page, lights up Food or Drinks, whichever you are in.
+// 4. On the menu page, a tapped photo opens big, with the rest of that item's photos to swipe through.
 // The site works without this file: every page already shows the full hours and the whole menu.
 (function () {
   'use strict';
@@ -65,44 +66,71 @@
   }
 
   function menuUi() {
-    var nav = document.querySelector('.menu-nav');
-    if (!nav || !('IntersectionObserver' in window)) return;
-    var chips = nav.querySelectorAll('.chips a'), tabs = nav.querySelectorAll('.tabs a'), strip = nav.querySelector('[data-chips]');
-    var byId = {}, current = null;
-    for (var i = 0; i < chips.length; i++) byId[chips[i].getAttribute('href').slice(1)] = chips[i];
-    function mark(id) {
-      if (id === current || !byId[id]) return;
-      current = id;
-      for (var k in byId) byId[k].className = k === id ? 'is-on' : '';
-      var chip = byId[id], half = document.getElementById(id).closest('.half');
-      for (var t = 0; t < tabs.length; t++) tabs[t].className = half && tabs[t].getAttribute('href') === '#' + half.id ? 'is-on' : '';
-      // keep the lit chip in view without moving the page
-      var want = chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
-      if (strip.scrollTo) strip.scrollTo({ left: Math.max(0, want), behavior: 'auto' }); else strip.scrollLeft = Math.max(0, want);
+    var tabs = document.querySelectorAll('.menu-nav .tabs a'), drinks = document.getElementById('drinks');
+    if (tabs.length !== 2 || !drinks) return;
+    function mark() {
+      var on = drinks.getBoundingClientRect().top < window.innerHeight * 0.4 ? 1 : 0;
+      tabs[on].className = 'is-on';
+      tabs[1 - on].className = '';
     }
-    // a tapped button stays lit until the visitor scrolls the page themselves
-    var held = false;
-    function hold(ev) {
-      var a = ev.target.closest('a[href^="#"]');
-      if (!a) return;
-      var id = a.getAttribute('href').slice(1), half = byId[id] ? null : document.getElementById(id);
-      if (half) for (var k in byId) { var s = document.getElementById(k); if (s && half.contains(s)) { id = k; break; } }
-      held = true;
-      mark(id);
-    }
-    function free(ev) { if (!nav.contains(ev.target)) held = false; }
-    nav.addEventListener('click', hold);
-    var moves = ['wheel', 'touchmove', 'mousedown', 'keydown'];
-    for (var m = 0; m < moves.length; m++) window.addEventListener(moves[m], free, { passive: true });
-    var seen = {};
-    var watch = new IntersectionObserver(function (entries) {
-      for (var i = 0; i < entries.length; i++) seen[entries[i].target.id] = entries[i].isIntersecting;
-      if (held) return;
-      for (var id in byId) if (seen[id]) { mark(id); break; }
-    }, { rootMargin: '-170px 0px -55% 0px' });
-    for (var id in byId) { var el = document.getElementById(id); if (el) watch.observe(el); }
+    window.addEventListener('scroll', mark, { passive: true });
+    mark();
   }
 
+  function photosUi() {
+    var links = document.querySelectorAll('.mi-pic[data-photos]');
+    if (!links.length || !window.HTMLDialogElement) return;   // very old browsers just follow the link to the big photo
+    function make(tag, cls, words) { var x = document.createElement(tag); x.className = cls; if (words) x.setAttribute('aria-label', words); if (tag === 'button') x.type = 'button'; return x; }
+    var box = make('dialog', 'viewer'), strip = make('div', 'viewer-strip'), foot = make('div', 'viewer-foot'), name = make('p', 'viewer-name'), count = make('p', 'viewer-count');
+    var shut = make('button', 'viewer-btn viewer-shut', 'Close'), prev = make('button', 'viewer-btn viewer-prev', 'Previous photo'), next = make('button', 'viewer-btn viewer-next', 'Next photo'), total = 0;
+    shut.textContent = '\u00d7'; prev.textContent = '\u2039'; next.textContent = '\u203a';
+    strip.tabIndex = -1;
+    count.setAttribute('aria-live', 'polite');
+    foot.appendChild(name); foot.appendChild(count);
+    [strip, foot, prev, next, shut].forEach(function (x) { box.appendChild(x); });
+    document.body.appendChild(box);
+
+    function at() { return Math.round(strip.scrollLeft / (strip.clientWidth || 1)); }
+    function show() {
+      var n = at();
+      count.textContent = total > 1 ? (n + 1) + ' of ' + total : '';
+      // dimmed, not disabled: a disabled button that has the focus swallows the arrow keys
+      prev.setAttribute('aria-disabled', n <= 0); next.setAttribute('aria-disabled', n >= total - 1);
+    }
+    function go(by) { strip.scrollTo({ left: (at() + by) * strip.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    function open(link) {
+      var list = link.getAttribute('data-photos').split(' '), title = link.getAttribute('data-name');
+      total = list.length;
+      strip.textContent = '';
+      list.forEach(function (src, i) {
+        var im = document.createElement('img');
+        im.src = src; im.width = 1000; im.height = 1000;
+        im.alt = title + (total > 1 ? ', photo ' + (i + 1) + ' of ' + total : '');
+        strip.appendChild(im);
+      });
+      name.textContent = title;
+      box.setAttribute('aria-label', title);
+      prev.hidden = next.hidden = total < 2;
+      box.showModal();
+      document.documentElement.classList.add('viewer-on');
+      strip.scrollLeft = 0;
+      show();
+    }
+    for (var i = 0; i < links.length; i++) links[i].addEventListener('click', function (ev) {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      ev.preventDefault();
+      open(this);
+    });
+    strip.addEventListener('scroll', show, { passive: true });
+    prev.addEventListener('click', function () { go(-1); });
+    next.addEventListener('click', function () { go(1); });
+    shut.addEventListener('click', function () { box.close(); });
+    box.addEventListener('click', function (ev) { if (ev.target === box) box.close(); });
+    box.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(-1); } if (ev.key === 'ArrowRight') { ev.preventDefault(); go(1); } });
+    box.addEventListener('close', function () { document.documentElement.classList.remove('viewer-on'); });
+  }
+
+  try { photosUi(); } catch (e) { /* a tapped photo still opens as a plain picture */ }
   try { hoursUi(); } catch (e) { /* the page already shows the full hours */ }
   try { menuUi(); } catch (e) { /* the menu reads fine without it */ }
 })();
