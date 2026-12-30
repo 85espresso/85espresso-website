@@ -173,7 +173,7 @@ h1.shout.fit-17 { font-size: clamp(25px, 8.4vw, 98px) }
 .sec-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 25px; line-height: 1.05; padding-bottom: 8px; border-bottom: 2px solid var(--black) }
 .sec-note { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--graphite); font-weight: 400; margin-left: 6px; white-space: nowrap }
 .sec-note.big { color: var(--black); font-size: 13px }
-.sec-price { font-family: var(--mono); font-size: 18px; white-space: nowrap }
+.sec-price { font-family: var(--mono); font-size: 16px; white-space: nowrap }
 .sec-list { font-size: 15.5px; line-height: 1.45; color: var(--graphite); padding: 10px 0 2px }
 .items .mi { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--stone); scroll-margin-top: 70px }
 .items .mi:last-child { border-bottom: 0 }
@@ -181,6 +181,7 @@ h1.shout.fit-17 { font-size: clamp(25px, 8.4vw, 98px) }
 .items .mi-desc, .items .mi-opt { grid-column: 1 / -1 }
 .items.sized .mi, .items.sized .sizes { grid-template-columns: 1fr 58px 58px }
 .items.sized .mi-price, .sizes span { text-align: right }
+.items.sized .mi-price.one { grid-column: 2 / -1 }
 .sizes { display: grid; gap: 2px 14px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--graphite); padding-top: 8px }
 .bags { display: grid; gap: 26px; max-width: 760px }
 .bag { display: grid; gap: 2px }
