@@ -203,6 +203,25 @@ h1.shout.fit-17 { font-size: clamp(25px, 8.4vw, 98px) }
 .find-where { display: grid; gap: 14px; justify-items: start; align-content: start }
 .find address { font-size: 22px; line-height: 1.3; color: var(--white) }
 .find-links { display: flex; flex-wrap: wrap; gap: 10px }
+/* the drawn map in Find us: static/find_map.svg, made by make_find_map_301226.py */
+.find-map { margin: 6px 0 0; width: 100%; max-width: 560px }
+.find-map a { display: block; border-radius: 14px; overflow: hidden }
+.fm { display: block; width: 100%; height: auto; background: var(--sand) }
+.fm path { fill: none; stroke-linecap: round; stroke-linejoin: round }
+.fm .fm-small { stroke: var(--white); stroke-opacity: .5; stroke-width: 11 }
+.fm .fm-main { stroke: var(--white); stroke-width: 26 }
+.fm .fm-rail { stroke: var(--graphite); stroke-width: 3 }
+.fm .fm-ties { stroke: var(--graphite); stroke-width: 11; stroke-dasharray: 2.5 11; stroke-linecap: butt }
+.fm .fm-walk { stroke: var(--black); stroke-width: 6; stroke-dasharray: .1 12 }
+.fm .fm-pin, .fm-tag, .fm-stn { fill: var(--black) }
+.fm-dot { fill: var(--sand) }
+.fm .fm-train { stroke: var(--sand); stroke-width: 2.4 }
+.fm text { fill: var(--black); font-family: var(--body) }
+.fm .fm-big { font-size: 22px; font-weight: 500 }
+.fm .fm-lab { font-size: 23px; font-weight: 600 }
+.fm .fm-name { font-family: var(--display); font-size: 25px; fill: var(--sand) }
+.find-map figcaption { margin-top: 8px; font-size: 13px; color: var(--stone) }
+.find-map figcaption a { display: inline-block; padding: 8px 0; color: inherit }
 .near { font-size: 15.5px; line-height: 1.45; color: var(--stone); max-width: 30em }
 .find h3 { font-size: 24px; margin-bottom: 6px }
 .hours { border-collapse: collapse; width: 100%; max-width: 420px; font-size: 16px }
