@@ -1,0 +1,427 @@
+/* eighty five website, design trial 3 (31 Dec 2026). Loaded by every page.
+   The idea: every page opens on Hudsons Road itself, framed a little differently each time. The street comes from our own map (find_map.svg), blown up, with the headline sitting on the road.
+   Rules: brand colours only. Paytone One for the big words, Outfit for everything else. Space separates things, not lines and boxes.
+   Anything tilted uses one angle, --road. One movement: the road rolls out when the home page loads. */
+:root {
+  --black: #1B1A18; --sand: #E4D8C4; --white: #FFFFFF; --graphite: #57534D; --stone: #CFCAC1;
+  --display: 'Paytone One', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  --body: 'Outfit', 'Helvetica Neue', Arial, sans-serif;
+  --gutter: 20px; --logo-row: 52px; --head: 46px; --bar: 60px; --max: 1240px;
+  --road: -4deg; --gap: 72px;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--head) + 16px) }
+body { margin: 0; background: var(--white); color: var(--black); font-family: var(--body); font-size: 17px; line-height: 1.5; overflow-wrap: break-word }
+body.has-bar { padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom, 0px)) }
+main { overflow-x: clip }
+img, svg { max-width: 100%; height: auto; display: block }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1.5px }
+h1, h2, h3, p, ul, ol, address, figure { margin: 0 }
+ul, ol { padding: 0; list-style: none }
+address { font-style: normal }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; text-wrap: balance }
+h2 { font-size: clamp(42px, 11.6vw, 88px); line-height: .94; letter-spacing: -.01em }
+h3 { font-size: 24px }
+:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; border-radius: 4px }
+.top :focus-visible, .find :focus-visible, .foot :focus-visible, .actionbar :focus-visible { outline-color: var(--sand) }
+.actionbar :focus-visible { outline-offset: -6px }
+.actionbar a:first-child:focus-visible { outline-color: var(--black) }
+.wrap { max-width: var(--max); margin: 0 auto; padding-inline: var(--gutter) }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--sand); color: var(--black); padding: 10px 14px; border-radius: 8px; font-weight: 600 }
+.skip:focus { top: 8px }
+.kicker, .credit { font-size: 16px; color: var(--graphite) }
+.lede { font-size: 20px; line-height: 1.35; max-width: 28em; text-wrap: pretty }
+.tag { font-size: 12px; font-weight: 600; text-transform: uppercase; text-decoration: none; border: 1.5px solid currentColor; border-radius: 99px;
+  padding: 0 6px; line-height: 17px; display: inline-block; vertical-align: 2px; margin-left: 4px; cursor: help; font-family: var(--body); letter-spacing: 0 }
+.mi-price, .sec-price, .strip i { font-family: var(--body); font-style: normal; font-weight: 500; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap }
+/* the surcharge wording must stand out at least as much as the prices, so never smaller than the biggest price */
+.surcharge { font-weight: 600; font-size: 20px; line-height: 1.3; max-width: 28em; text-wrap: pretty }
+
+/* ---------- buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 24px; border-radius: 99px; border: 2px solid var(--black);
+  background: transparent; color: var(--black); font-family: var(--display); font-size: 17px; line-height: 1; text-decoration: none; white-space: nowrap }
+.btn-dark { background: var(--black); color: var(--sand) }
+.btn-sand { background: var(--sand); color: var(--black); border-color: var(--sand) }
+.btn-line { border-color: var(--sand); color: var(--sand) }
+.btns { display: flex; flex-wrap: wrap; gap: 10px }
+
+/* ---------- header, as on every other page */
+.top { position: sticky; top: calc(var(--logo-row) * -1); z-index: 40; background: var(--black); color: var(--sand); padding-top: env(safe-area-inset-top, 0px) }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between }
+.logo { display: flex; align-items: center; flex: 0 0 100%; height: var(--logo-row) }
+.logo img { width: 124px; height: auto }
+.nav { display: flex; align-items: center; justify-content: space-between; flex: 0 0 calc(100% + 12px); margin: 0 -6px; height: var(--head) }
+.nav > a { color: var(--sand); text-decoration: none; font-size: 15.5px; font-weight: 500; padding: 0 6px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 6px }
+.nav > a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px }
+
+/* ---------- the street: everything inside .sign is measured in em, so the road, the words and the marker grow together */
+.street { position: relative; overflow: hidden; background: var(--sand) }
+.street .wrap { position: relative }
+.sign { position: relative; font-size: min(calc((100vw - 2 * var(--gutter)) / 7.45), 156px, 17.4vh); transform: rotate(var(--road)); transform-origin: 0 100% }
+.streets { position: absolute; max-width: none; width: 29em; height: 14.5em; left: calc(var(--here, 5.8em) - 16.24em); bottom: calc(.59em - 7.25em); pointer-events: none }
+.streets path { fill: none; stroke: var(--white); stroke-linecap: round; stroke-linejoin: round }
+.streets .st-small { stroke-width: 15; stroke-opacity: .55 }
+.streets .st-main { stroke-width: 34; stroke-opacity: .55 }
+.streets .st-road { stroke-width: 82; stroke-linecap: butt }
+.streets .st-rail { stroke: var(--graphite); stroke-width: 3 }
+.streets .st-ties { stroke: var(--graphite); stroke-width: 13; stroke-dasharray: 2.5 11; stroke-linecap: butt }
+.shout { position: relative; font-size: inherit; line-height: 1; letter-spacing: 0 }
+.shout span { display: block; white-space: nowrap; height: 1.18em; line-height: 1.12em }
+.page-home .shout span:first-child { font-size: 1.82em; height: .98em; line-height: 1em; letter-spacing: -.012em }
+/* the marker hangs off the south side of the road, where the shop is, and points up at it */
+.here { position: absolute; left: var(--here, 5.8em); top: calc(100% + .3em); width: 1.5em; height: 1.5em; margin-left: -.75em }
+.here::before { content: ''; position: absolute; left: 50%; top: -.17em; width: .5em; height: .5em; margin-left: -.25em; background: var(--black); border-radius: .08em; transform: rotate(45deg) }
+.here img { position: relative; width: 100%; height: 100% }
+
+.hero { padding: 22px 0 44px }
+.status { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 19px; line-height: 1.2 }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--black); flex: none }
+.status.is-open .dot { background: var(--black) }
+.hero .sign { margin-top: 30px }
+.hero-copy { position: relative; margin-top: 30px; display: grid; gap: 20px }
+.hero-copy .btn:not(.btn-dark) { background: var(--sand) }
+.hero-copy .lede { max-width: min(11.5em, 57vw); font-size: 21px; font-weight: 500 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-home .st-road { stroke-dasharray: 2400; animation: roll .9s cubic-bezier(.6, 0, .2, 1) both }
+  .page-home .here { animation: arrive .34s .72s cubic-bezier(.2, 1.4, .5, 1) both; transform-origin: 50% -.2em }
+  @keyframes roll { from { stroke-dashoffset: 2400 } to { stroke-dashoffset: 0 } }
+  @keyframes arrive { from { transform: scale(0) } to { transform: none } }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+
+/* ---------- the sandwiches (home): the names are the picture */
+.board { position: relative; z-index: 2; padding: var(--gap) 0 0 }
+.board-head { display: grid; gap: 14px }
+.board-head .lede { color: var(--graphite) }
+.sw-list { margin-top: 44px; display: grid; gap: 34px }
+.sw-text { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px 18px }
+.sw-name { font-size: clamp(33px, 9.4vw, 40px); line-height: .98; letter-spacing: -.01em }
+.sw .tag { font-size: 14px; line-height: 20px; vertical-align: 6px }
+.sw .mi-opt .tag { font-size: 12px; line-height: 17px; vertical-align: 1px }
+.mi-price { font-size: 18px }
+.sw .mi-price, .strip i { font-size: 20px }
+.sw-text .mi-desc, .sw-text .mi-opt { grid-column: 1; max-width: 27em }
+.mi-desc { display: block; color: var(--graphite); font-size: 16.5px; line-height: 1.4; text-wrap: pretty }
+.mi-opt { display: block; font-size: 15.5px; line-height: 1.45 }
+.mi-opt .tag { margin-left: 0; margin-right: 3px }
+.strip p { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 18px }
+.strip b { font-family: var(--display); font-weight: 400; font-size: 27px; line-height: 1 }
+.strip span { grid-column: 1; font-size: 16.5px; line-height: 1.4; text-wrap: balance }
+.strip i { grid-column: 2; grid-row: 1 }
+.board .strip { margin-top: 44px }
+.more { margin-top: 36px }
+/* the special: one black strip, laid across the join at the angle of the road */
+.special-tape { position: relative; z-index: 2; width: 110%; margin: 64px -5% -48px; padding: 20px 5%; background: var(--black); color: var(--sand); transform: rotate(var(--road)) }
+.special-tape .wrap { padding-block: 0 }
+
+/* ---------- drinks (home) */
+.drinks { background: var(--sand); padding: calc(var(--gap) + 48px) 0 var(--gap) }
+.drinks .wrap { display: grid; gap: 48px }
+.drinks-head { display: grid; gap: 14px }
+.drinks .credit, .drinks .kicker { color: var(--black) }
+.fav-text { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 18px }
+.fav .kicker { order: 3; grid-column: 1 / -1; font-weight: 600 }
+.fav-name { display: contents }
+.fav-name > span:first-child { font-size: clamp(38px, 12.6vw, 84px); line-height: .92; letter-spacing: -.01em; white-space: nowrap }
+.fav-name .mi-price { font-size: 20px }
+.fav-desc { grid-column: 1 / -1; font-size: 18px; line-height: 1.4; max-width: 24em; order: 2; text-wrap: pretty }
+.cabinet { font-size: 20px; line-height: 1.35; font-weight: 500; max-width: 20em; text-wrap: balance }
+
+/* ---------- menu rows: used by the menu page and the coffee list on the home page */
+.msec { break-inside: avoid; scroll-margin-top: 78px }
+.sec-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 29px; padding-bottom: 8px }
+.sec-note { font-family: var(--body); font-size: 16px; font-weight: 400; color: var(--graphite); margin-left: 6px; white-space: nowrap }
+.sec-note.big { color: var(--black); font-weight: 500 }
+.sec-list { font-size: 16.5px; line-height: 1.45; color: var(--graphite); padding: 2px 0 6px }
+.items .mi { display: grid; grid-template-columns: 1fr auto; gap: 1px 16px; align-items: baseline; padding: 8px 0; scroll-margin-top: 90px }
+.mi-name { font-weight: 600; font-size: 18px; line-height: 1.25 }
+.items .mi-desc, .items .mi-opt { grid-column: 1; max-width: 30em }
+.items.sized .mi, .items.sized .sizes { grid-template-columns: 1fr 52px 52px }
+.items.sized .mi-price, .sizes span { text-align: right }
+.items.sized .mi-price.one { grid-column: 2 / -1 }
+.sizes { display: grid; gap: 1px 16px; font-size: 16px; font-weight: 600; margin-top: -30px; padding-bottom: 4px }
+.pills { padding-top: 6px; font-size: 16.5px; font-weight: 500 }
+.pills li { padding: 3px 0 }
+.drinks .sizes, .drinks .mi-desc { color: var(--black) }
+
+/* ---------- catering, find us, questions (home) */
+.teaser { padding: var(--gap) 0 }
+.teaser .wrap { display: grid; gap: 20px; justify-items: start }
+.teaser .lede { color: var(--graphite) }
+.teaser .btn-sand { background: var(--black); color: var(--sand); border-color: var(--black) }
+.find { background: var(--black); color: var(--sand); padding: var(--gap) 0 }
+.find .wrap { display: grid; gap: 34px }
+.find-where { display: grid; gap: 22px; justify-items: start; align-content: start }
+.find address { font-family: var(--display); font-size: clamp(25px, 6.8vw, 34px); line-height: 1.15; color: var(--white) }
+.find-links { display: flex; flex-wrap: wrap; gap: 10px }
+.find-map { width: 100% }
+.find-map > a { display: block; border-radius: 6px; overflow: hidden }
+.fm { display: block; width: 100%; height: auto; background: var(--sand) }
+.fm path { fill: none; stroke-linecap: round; stroke-linejoin: round }
+.fm .fm-small { stroke: var(--white); stroke-opacity: .5; stroke-width: 11 }
+.fm .fm-main { stroke: var(--white); stroke-width: 26 }
+.fm .fm-rail { stroke: var(--graphite); stroke-width: 3 }
+.fm .fm-ties { stroke: var(--graphite); stroke-width: 11; stroke-dasharray: 2.5 11; stroke-linecap: butt }
+.fm .fm-walk { stroke: var(--black); stroke-width: 6; stroke-dasharray: .1 12 }
+.fm .fm-pin, .fm-tag, .fm-stn { fill: var(--black) }
+.fm-dot { fill: var(--sand) }
+.fm .fm-train { stroke: var(--sand); stroke-width: 2.4 }
+.fm text { fill: var(--black); font-family: var(--body) }
+.fm .fm-big { font-size: 22px; font-weight: 500 }
+.fm .fm-lab { font-size: 23px; font-weight: 600 }
+.fm .fm-name { font-family: var(--display); font-size: 25px; fill: var(--sand) }
+.find-map figcaption { margin-top: 10px; font-size: 14px; color: var(--stone) }
+.find-map figcaption a { padding: 8px 0; color: inherit }
+.find-near { display: grid; gap: 14px }
+.near { font-size: 18px; line-height: 1.4; max-width: 26em; text-wrap: pretty }
+.find h3 { font-size: 29px; margin-bottom: 14px }
+.hours-note { color: var(--white); font-size: 18px; line-height: 1.4; font-weight: 500; margin-bottom: 16px; max-width: 26em; text-wrap: pretty }
+.hours { border-collapse: collapse; width: 100%; max-width: 440px; font-size: 17px; font-variant-numeric: tabular-nums }
+.hours th, .hours td { padding: 6px 0; text-align: left; font-weight: 400 }
+.hours td { text-align: right }
+.hours tr.is-today th, .hours tr.is-today td { color: var(--white); font-family: var(--display); font-size: 21px }
+.hol { font-size: 16px; margin-top: 14px }
+.faq { padding: var(--gap) 0 }
+.faq-list { margin-top: 26px }
+details { border-bottom: 1px solid var(--stone) }
+summary { cursor: pointer; list-style: none; font-weight: 600; font-size: 19px; line-height: 1.3; padding: 16px 44px 16px 0; position: relative; min-height: 48px }
+summary::-webkit-details-marker { display: none }
+summary::after { content: '+'; position: absolute; right: 4px; top: 11px; font-family: var(--display); font-size: 24px; line-height: 1.2 }
+details[open] summary::after { content: '\2212' }
+details p { padding: 0 0 20px; color: var(--graphite); max-width: 34em; font-size: 18px }
+
+/* ---------- menu page */
+.menu-top { padding: 20px 0 30px }
+.menu-top .sign { margin-top: 26px; font-size: min(calc((100vw - 2 * var(--gutter)) / 5.35), 132px) }
+.menu-top .streets { left: -6.4em }
+.menu-top .kicker { color: var(--black) }
+.tagline { position: relative; font-family: var(--display); font-size: 25px; line-height: 1.1; margin-top: 22px; transform: rotate(var(--road)); transform-origin: 0 50% }
+.menu-top .surcharge { position: relative; margin-top: 18px }
+.menu-nav { position: sticky; top: calc(var(--head) + env(safe-area-inset-top, 0px)); z-index: 30; background: var(--black); padding: 8px 0 }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.tabs a { display: flex; align-items: center; justify-content: center; min-height: 48px; color: var(--sand); border: 2px solid var(--sand); border-radius: 99px; font-family: var(--display); font-size: 18px; text-decoration: none }
+.tabs a.is-on { background: var(--sand); color: var(--black) }
+.menu-nav :focus-visible { outline-color: var(--white) }
+.half { padding: 44px 0 56px; scroll-margin-top: 46px }
+.half-title { font-size: clamp(76px, 23vw, 176px); line-height: .9; letter-spacing: -.02em; margin-left: -.03em }
+.half-head { display: grid; gap: 10px }
+.half-drinks { background: var(--sand) }
+.half-drinks .mi-desc, .half-drinks .sec-list, .half-drinks .sizes, .half-drinks .credit, .half-drinks .kicker { color: var(--black) }
+.cols { display: grid; gap: 44px; margin-top: 48px }
+/* the sandwiches lead the food: bigger names, more room */
+#sandwiches.msec { margin-top: 34px }
+.half #sandwiches .sec-title { font-size: 37px }
+.half #sandwiches .items { display: grid; gap: 24px; margin-top: 12px }
+.half #sandwiches .mi { padding: 0; gap: 5px 18px; align-content: start }
+.half #sandwiches .mi-name { font-family: var(--display); font-weight: 400; font-size: 25px; line-height: 1.02 }
+.half #sandwiches .mi-price { font-size: 20px }
+.half #sandwiches .mi-name .tag { vertical-align: 4px }
+.half .strip { display: grid; gap: 26px; margin-top: 34px }
+.half .strip .special { background: var(--black); color: var(--sand); padding: 20px 22px; transform: rotate(var(--road)); margin: 14px 0 }
+.half-drinks .msec-fav { margin-top: 34px }
+.key { margin-top: 44px; font-size: 16px }
+.allergy { margin-top: 8px; font-weight: 600; font-size: 18px; line-height: 1.4 }
+.half-drinks .allergy { margin-top: 44px }
+.bags { display: grid; gap: 34px; margin-top: 34px; max-width: 860px }
+.bag { display: grid; gap: 4px; align-content: start }
+.bag .mi-name { font-family: var(--display); font-weight: 400; font-size: 29px; line-height: 1 }
+.bag-size { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; font-size: 18px }
+
+/* ---------- the other pages: the same street, two lines set to one width. --w is how wide the headline is, --k how much bigger line one is, --here where the shop sits */
+.inner .hero-line { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px }
+.inner .kicker { color: var(--black) }
+.inner .sign { width: calc(var(--w) * 1em); font-size: min(calc((100vw - 2 * var(--gutter)) / (var(--w) + .35)), var(--big), 17.4vh) }
+.inner .shout span:first-child { font-size: calc(var(--k) * 1em); height: var(--lift, .98em); line-height: 1em; letter-spacing: -.012em }
+.inner .hero-copy .lede { max-width: 25em; font-size: 20px; line-height: 1.4; font-weight: 400 }
+.page-about { --w: 5.85; --k: 1.45; --big: 138px; --here: 7.4em }
+.page-catering { --w: 7.72; --k: 1.67; --big: 122px; --here: 8.3em }
+.page-contact { --w: 2.89; --k: 1.5; --big: 176px; --lift: 1.06em; --here: 2.75em }
+.page-notfound { --w: 6.58; --k: 1.31; --big: 140px; --here: 9.4em }
+.page-about .here { display: none }
+.page-contact .sign { font-size: min(27vw, var(--big), 17.4vh); margin-left: .06em }
+.page-contact .here { width: .92em; height: .92em; margin-left: -.46em; top: calc(100% + .2em) }
+.page-contact .hero-copy .lede { max-width: min(9.5em, 48vw); font-size: 22px; font-weight: 500; min-height: 3.6em }
+
+.blocks { padding: var(--gap) 0 }
+.blocks .wrap { display: grid; gap: 48px }
+.block { display: grid; gap: 14px }
+.block h2 { font-size: clamp(36px, 10vw, 46px) }
+.block p { font-size: 19px; line-height: 1.45; max-width: 32em; text-wrap: pretty }
+.block-body { display: grid; gap: 26px }
+.ticks { display: grid; gap: 16px }
+.ticks li { font-family: var(--display); font-size: 25px; line-height: 1.08; text-wrap: balance }
+.blocks-steps { background: var(--sand) }
+.steps { display: grid; gap: 34px; counter-reset: step; margin-top: 14px }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 64px 1fr; font-size: 18px; line-height: 1.45 }
+.steps li::before { content: counter(step); grid-row: 1 / span 2; font-family: var(--display); font-size: 76px; line-height: .8 }
+.steps b { font-family: var(--display); font-weight: 400; font-size: 25px; line-height: 1.05; margin-bottom: 6px }
+.steps span { grid-column: 2 }
+
+.reach { display: grid; justify-items: start; gap: 4px }
+.reach a { min-height: 44px; display: inline-flex; align-items: center; font-size: 20px; font-weight: 500; color: var(--white) }
+.map { padding: var(--gap) 0 }
+.map iframe { display: block; width: 100%; height: 380px; border: 0; border-radius: 6px; background: var(--sand); margin: 24px 0 var(--gap) }
+.follow-row { display: grid; gap: 14px }
+.follow { display: flex; flex-wrap: wrap; gap: 2px 26px }
+.follow a { min-height: 44px; display: inline-flex; align-items: center; font-family: var(--display); font-size: 25px }
+
+/* ---------- footer and the phone action bar */
+.foot { background: var(--black); color: var(--sand); padding: 44px 0 26px }
+.page-home .foot { background: var(--black) }
+.foot .wrap { display: grid; gap: 26px }
+.foot-brand { display: grid; gap: 12px; justify-items: start }
+.foot-brand img { width: 170px }
+.foot-brand p { color: var(--stone); font-size: 16px }
+.foot-col { display: grid; gap: 4px; justify-items: start; align-content: start; font-size: 16px }
+.foot-col a { text-decoration: none; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center }
+.foot-col a:hover { text-decoration: underline }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0 18px }
+.country { color: var(--stone); font-size: 15px; line-height: 1.4; text-align: center; margin-top: 34px; padding-inline: var(--gutter) }
+.fine { font-size: 14px; color: var(--stone); text-align: center; margin-top: 12px; padding-inline: var(--gutter) }
+.actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: 1.25fr 1fr 1fr; background: var(--black); padding-bottom: env(safe-area-inset-bottom, 0px) }
+.actionbar a { min-height: var(--bar); display: flex; align-items: center; justify-content: center; color: var(--sand); text-decoration: none; font-family: var(--display); font-size: 16px }
+.actionbar a:first-child { background: var(--sand); color: var(--black) }
+
+@media (max-width: 359px) {
+  :root { --gutter: 14px }
+  .nav > a { padding: 0 5px; font-size: 14px }
+  .btn { padding: 0 18px; font-size: 16px }
+}
+
+@media (min-width: 760px) {
+  :root { --gutter: 36px; --head: 64px; --gap: 104px }
+  body.has-bar { padding-bottom: 0 }
+  .actionbar { display: none }
+  .top { top: 0 }
+  .top .wrap { flex-wrap: nowrap }
+  .logo { flex: none; height: var(--head) }
+  .logo img { width: 150px }
+  .nav { flex: none; margin: 0 -12px 0 0 }
+  .nav > a { padding: 0 12px; font-size: 16.5px }
+  .btn { min-height: 58px; padding: 0 28px; font-size: 19px }
+  h2 { font-size: clamp(46px, 6.1vw, 88px) }
+  .find address { font-size: clamp(23px, 2.7vw, 34px) }
+  .half-title { font-size: clamp(76px, 12.2vw, 176px) }
+  .lede { font-size: 23px }
+  .mi-price, .sw .mi-price, .strip i, .fav-name .mi-price { font-size: 20px }
+  .items .mi-price { font-size: 18px }
+
+  .hero { padding: 30px 0 72px }
+  .status { font-size: 24px }
+  .dot { width: 18px; height: 18px }
+  .hero .sign { margin-top: 34px }
+  .hero-copy { margin-top: 6px; gap: 24px }
+  .hero-copy .lede { font-size: 29px; line-height: 1.25; max-width: 15em }
+  .here { width: 1.05em; height: 1.05em; margin-left: -.52em; top: calc(100% + .24em) }
+
+  .board-head { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; align-items: end }
+  .board-head h2 { grid-row: 1 / span 2 }
+  .board-head .lede { align-self: end }
+  /* the sandwiches: name on one line, what's in it straight underneath, price at the end of the name */
+  .sw-list { margin-top: 60px; gap: 38px }
+  .sw-text { gap: 9px 24px }
+  .sw-name { font-size: 34px; line-height: 1.05 }
+  .sw .tag { vertical-align: 5px }
+  .sw .mi-opt .tag { vertical-align: 1px }
+  .sw .mi-price { text-align: right }
+  .sw-text .mi-desc { font-size: 19px }
+  .sw-text .mi-opt { font-size: 16.5px }
+  .board .strip { margin-top: 48px }
+  .board .strip span { font-size: 19px }
+  .strip b { font-size: 32px }
+  .special-tape { padding-block: 26px; margin-block: 110px -56px }
+  .special-tape p { display: flex; justify-content: center; gap: 24px; align-items: baseline }
+  .special-tape span { font-size: 21px }
+
+  .drinks { padding-top: calc(var(--gap) + 90px) }
+  .drinks .wrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: min(6vw, 88px); align-items: start; grid-template-rows: auto auto 1fr }
+  .drinks-head, .drinks .fav, .cabinet { grid-column: 1 }
+  .drinks-list { grid-column: 2; grid-row: 1 / span 3 }
+  .cabinet { font-size: 23px }
+  .fav-name > span:first-child { font-size: clamp(44px, 5.8vw, 84px) }
+
+  .teaser .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; align-items: start }
+  .teaser h2 { grid-row: 1 / span 2 }
+  .find .wrap { grid-template-columns: 1fr 1.35fr; column-gap: 72px; row-gap: 48px }
+  .find .wrap { grid-template-rows: auto auto 1fr }
+  .find-where { grid-column: 1; grid-row: 1 }
+  .find-when { grid-column: 1; grid-row: 2 / span 2 }
+  .find-map { grid-column: 2; grid-row: 1 / span 2; margin-top: 8px }
+  .find-near { grid-column: 2; grid-row: 3; align-content: start }
+  .faq .wrap { display: grid; grid-template-columns: 1fr 1.35fr; column-gap: 72px; align-items: start }
+  .faq h2 { position: sticky; top: calc(var(--head) + 28px) }
+  .faq-list { margin-top: 0 }
+  summary { font-size: 21px }
+
+  .menu-top { padding: 30px 0 48px }
+  .menu-top .wrap { display: grid; grid-template-columns: auto 1fr; column-gap: min(4.4vw, 64px); align-items: end }
+  .menu-top .kicker { grid-column: 1 / -1 }
+  .menu-top .sign { width: 5.3em; font-size: min(10.3vw, 132px) }
+  .tagline { white-space: nowrap }
+  .tagline { font-size: clamp(22px, 2.75vw, 38px); margin: 0 0 min(6.4vw, 88px) }
+  .menu-top .surcharge { grid-column: 1 / -1; margin-top: 26px }
+  .tabs { max-width: 460px }
+  .half { padding: 72px 0 88px }
+  .cols { display: block; columns: 2; column-gap: 72px; margin-top: 76px }
+  .cols > * { margin-bottom: 52px }
+  #sandwiches.msec { margin-top: 48px }
+  .half #sandwiches .sec-title { font-size: 54px }
+  .half #sandwiches .items { grid-template-columns: 1fr 1fr; gap: 34px 72px; margin-top: 18px }
+  .half #sandwiches .mi-name { font-size: 31px }
+  .half .strip { grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; margin-top: 48px }
+  .half .strip .special { padding: 24px 28px }
+  .half-drinks .msec-fav { margin-top: 48px }
+  .half-drinks .fav-text { grid-template-columns: auto 1fr; column-gap: 28px }
+  .bags { grid-template-columns: 1fr 1fr; column-gap: 72px }
+  .inner .hero-copy { margin-top: 18px }
+  .inner .hero-copy .lede { font-size: 23px; line-height: 1.35; max-width: 24em }
+  .page-contact { --here: 4.2em }
+  .page-contact .sign { font-size: min(18vw, var(--big), 17.4vh) }
+  .page-contact .here { width: 1em; height: 1em; margin-left: -.5em }
+  .page-contact .hero-copy .lede { font-size: 29px; max-width: none; min-height: 0 }
+  .blocks .wrap { gap: 76px }
+  .block { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 64px; align-items: baseline }
+  .block h2 { font-size: clamp(40px, 5vw, 70px) }
+  .block p { font-size: 22px; line-height: 1.42; max-width: 27em }
+  .ticks li { font-size: clamp(28px, 2.9vw, 40px) }
+  .blocks-steps .block { grid-template-columns: 1fr; row-gap: 44px }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px }
+  .steps li { grid-template-columns: 1fr; align-content: start }
+  .steps li::before { grid-row: auto; font-size: 132px; margin-bottom: 30px }
+  .steps b { font-size: clamp(24px, 2.2vw, 30px) }
+  .steps span { grid-column: 1 }
+  .page-about .find .wrap, .page-contact .find .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 64px }
+  .page-about .find-when, .page-contact .find-when { grid-column: 2; grid-row: 1 }
+  .map iframe { height: 520px; margin-top: 36px }
+  .follow-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 64px; align-items: baseline }
+  .follow { gap: 8px 40px }
+  .follow a { font-size: clamp(25px, 2.7vw, 36px) }
+
+  .foot .wrap { grid-template-columns: 1.2fr 1fr 1.2fr; column-gap: 40px }
+}
+@media (min-width: 1000px) {
+  .board > .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 72px; align-items: center }
+  .board-head, .sw-list { grid-column: 1 / -1 }
+  .board-head { column-gap: 72px }
+  .board .special-tape { margin-top: 150px }
+  .sw-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 46px 72px }
+  .sw-name { font-size: clamp(23px, 2.3vw, 32px) }
+  .board .strip:not(.special-tape), .board .more { margin-top: 56px }
+  .cols { columns: 3; column-gap: 64px }
+  #food .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px 64px }
+  #food .cols > * { margin-bottom: 0 }
+}
+@media (min-width: 1200px) {
+  .page-about .here { display: block; width: 1.2em; height: 1.2em; margin-left: -.6em }
+  .page-contact { --here: 5.3em }
+}
+/* a phone held sideways: no room for the marker beside the words */
+@media (max-height: 560px) { .street .sign .here { display: none } }
+@media print {
+  .top, .actionbar, .menu-nav, .foot, .streets, .here { display: none }
+  body { padding: 0 }
+  .street, .half-drinks, .find { background: none; color: var(--black) }
+}
