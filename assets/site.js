@@ -3,6 +3,7 @@
 // 2. Hides a dated notice (holiday hours) once its last day has passed.
 // 3. On the menu page, lights up Food or Drinks, whichever you are in.
 // 4. On the menu page, a tapped photo opens big, with the rest of that item's photos to swipe through.
+// 5. On the menu page, the Photos switch hides or shows the photos, and remembers the choice on that phone or computer.
 // The site works without this file: every page already shows the full hours and the whole menu.
 (function () {
   'use strict';
@@ -77,6 +78,28 @@
     mark();
   }
 
+  function switchUi() {
+    var b = document.querySelector('.pics-switch');
+    if (!b) return;
+    function set(on) {
+      // keep what is being read in the same place: the rows get shorter or taller above it
+      var rows = document.querySelectorAll('.half .mi, .half .sec-title'), nav = document.querySelector('.menu-nav').getBoundingClientRect().bottom, stay = null, was = 0;
+      for (var i = 0; i < rows.length && !stay; i++) if (rows[i].getBoundingClientRect().top >= nav) stay = rows[i];
+      if (stay) was = stay.getBoundingClientRect().top;
+      document.body.classList.toggle('pics-off', !on);
+      b.setAttribute('aria-checked', String(on));
+      if (stay && window.scrollY > 0 && was < window.innerHeight) window.scrollBy({ top: stay.getBoundingClientRect().top - was, behavior: 'instant' });
+    }
+    var kept = null;
+    try { kept = localStorage.getItem('menu-photos'); } catch (e) { /* private window: just don't remember */ }
+    if (kept === 'off') set(false);
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-checked') !== 'true';
+      set(on);
+      try { localStorage.setItem('menu-photos', on ? 'on' : 'off'); } catch (e) { /* as above */ }
+    });
+  }
+
   function photosUi() {
     var links = document.querySelectorAll('.mi-pic[data-photos]');
     if (!links.length || !window.HTMLDialogElement) return;   // very old browsers just follow the link to the big photo
@@ -130,6 +153,7 @@
     box.addEventListener('close', function () { document.documentElement.classList.remove('viewer-on'); });
   }
 
+  try { switchUi(); } catch (e) { /* the photos just stay on */ }
   try { photosUi(); } catch (e) { /* a tapped photo still opens as a plain picture */ }
   try { hoursUi(); } catch (e) { /* the page already shows the full hours */ }
   try { menuUi(); } catch (e) { /* the menu reads fine without it */ }

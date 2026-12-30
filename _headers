@@ -8,6 +8,10 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; frame-src https://maps.google.com https://www.google.com; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 
+# The summary for AI assistants: readable, but not a search result of its own.
+/llms.txt
+  X-Robots-Tag: noindex
+
 # Every asset address carries a version stamp (?v=...), so a changed file gets a new address and these can be kept for a year.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

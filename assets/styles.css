@@ -119,6 +119,7 @@ h1.shout.fit-17 { font-size: clamp(25px, 8.4vw, 98px) }
 [data-hero="b"] .sticker, [data-hero="c"] .sticker { display: none }
 /* type only (photos.mode none): the words get bigger and the round mark does the work of the photo */
 .no-photos .hero:not(.hero-plain) .shout { font-size: clamp(56px, 16.6vw, 160px); margin-top: 18px }
+.no-photos .hero:not(.hero-plain) .shout.fit-13 { font-size: clamp(34px, 12vw, 150px) }
 .no-photos .hero-art { height: 12px }
 .no-photos .sticker { display: none }
 /* plain hero for about, catering and the not found page */
@@ -282,10 +283,18 @@ details p { padding: 0 0 18px; color: var(--graphite); max-width: 34em }
 .menu-top .shout { font-size: clamp(50px, 15.4vw, 120px); transform: rotate(-2.5deg) }
 /* the surcharge wording must stand out at least as much as the prices, so never smaller than the biggest price (18px) */
 .surcharge { font-weight: 600; font-size: 19px; line-height: 1.35; max-width: 30em }
+.menu-head { display: grid; gap: 16px }
+.tagline { font-family: var(--display); font-size: 25px; line-height: 1.05; color: var(--white); transform: rotate(-2.5deg); transform-origin: 0 50% }
 .menu-top .surcharge { margin-top: 16px }
 .menu-nav { position: sticky; top: calc(var(--head) + env(safe-area-inset-top, 0px)); z-index: 30; background: var(--white); border-bottom: 2px solid var(--black); padding: 8px 0 9px }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
 .tabs a { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 2px solid var(--black); border-radius: 99px; font-family: var(--display); font-size: 17px; text-decoration: none }
+.tabs:has(.pics-switch) { grid-template-columns: 1fr 1fr auto }
+.pics-switch { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px 0 6px; border: 0; background: transparent; color: var(--black); font: 600 15px var(--body); cursor: pointer }
+.pics-switch i { position: relative; width: 42px; height: 26px; border: 2px solid var(--black); border-radius: 99px; background: var(--white) }
+.pics-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--black); transition: transform .15s }
+.pics-switch[aria-checked="true"] i { background: var(--black) }
+.pics-switch[aria-checked="true"] i::after { transform: translateX(16px); background: var(--sand) }
 .tabs a.is-on { background: var(--black); color: var(--sand) }
 .half { padding: 30px 0 40px; scroll-margin-top: 46px }
 .half-title { font-size: clamp(44px, 13vw, 84px); line-height: .92; transform: rotate(-2deg); transform-origin: 0 50%; margin-bottom: 22px }
@@ -316,11 +325,6 @@ body:not(.pics-off) .items .has-pic .mi-desc, body:not(.pics-off) .items .has-pi
 .viewer-next { right: 10px }
 .viewer-btn[hidden] { display: none }
 .viewer-btn[aria-disabled="true"] { opacity: .35; cursor: default }
-/* preview only */
-.preview-switch { position: fixed; z-index: 45; right: 14px; bottom: calc(var(--bar) + env(safe-area-inset-bottom, 0px) + 12px); display: flex; align-items: center; gap: 4px; padding: 5px; background: var(--white); border: 2px dashed var(--black); border-radius: 99px; font-family: var(--mono); font-size: 12px }
-.preview-switch span { padding: 0 6px 0 10px }
-.preview-switch button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: transparent; color: var(--black); font: 400 15px var(--display); cursor: pointer }
-.preview-switch button[aria-pressed="true"] { background: var(--black); color: var(--sand) }
 .half-drinks .items .mi { border-bottom-color: rgba(27, 26, 24, .22) }
 .half-drinks .mi-desc, .half-drinks .sec-list, .half-drinks .sizes, .half-drinks .sec-note { color: var(--black) }
 .cols { display: grid; gap: 34px }
@@ -385,6 +389,9 @@ body:not(.pics-off) .items .has-pic .mi-desc, body:not(.pics-off) .items .has-pi
   .hero-plain .shout { font-size: clamp(64px, 10vw, 140px) }
   .no-photos .hero .wrap { display: block }
   .no-photos .hero:not(.hero-plain) .shout { font-size: clamp(80px, 13vw, 190px) }
+  .no-photos .hero:not(.hero-plain) .shout.fit-13 { font-size: clamp(80px, 10.6vw, 146px) }
+  /* a long second line runs the full width, so the badge sits below it, on the right */
+  .no-photos .hero:has(.shout.fit-13) .sticker { top: 24px }
   .no-photos .hero-art { height: 0 }
   .no-photos .sticker { display: block; width: 150px; height: 150px; top: -210px; right: 2% }
   .board { padding: 70px 0 80px }
@@ -414,6 +421,8 @@ body:not(.pics-off) .items .has-pic .mi-desc, body:not(.pics-off) .items .has-pi
   .shot figcaption { font-size: 17px }
   .map iframe { height: 460px }
   .menu-top { padding: 44px 0 110px }
+  .menu-head { grid-template-columns: auto 1fr; align-items: end; gap: 34px }
+  .tagline { font-size: 34px; padding-bottom: 14px }
   .tabs { max-width: 420px }
   .half { padding: 50px 0 64px }
   .cols { display: block; columns: 2; column-gap: 56px }
