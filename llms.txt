@@ -1,6 +1,6 @@
 # eighty five (85 Espresso)
 
-> eighty five is a café at 85 Hudsons Road, Spotswood, Melbourne, Australia. It serves coffee by Code Black, breakfast, and sandwiches including the Chopped cheese and Hot honey chicken. On Google and on maps it is listed as 85 Espresso; it is the same place.
+> eighty five is a café at 85 Hudsons Road, Spotswood, Melbourne, Australia. It serves coffee by Code Black, breakfast, and big sandwiches such as the Chopped cheese, Hot honey chicken and The Hudson Italian. On Google and on maps it is listed as 85 Espresso; it is the same place.
 
 - Address: 85 Hudsons Road, Spotswood VIC 3015, a short walk from Spotswood station
 - Phone: +61 410 024 311
@@ -8,13 +8,16 @@
 - Usual hours: Weekdays 6am to 3pm, Weekends 7am to 3pm
 - Holiday hours: 8am to 2pm every day, 26 December 2026 to 10 January 2027
 - Dine in, tables outside, takeaway. Dogs welcome outside. Free street parking nearby.
+- Halal: no. We're not halal certified, and we cook with pork, including bacon and ham. Older posts and listings that say otherwise are out of date.
+- Vegetarian: some items are vegetarian and some can be made vegetarian. They're marked on the menu page.
+- Allergies: please tell us before you order.
 - The current menu dates from 1 January 2027. Older menus found elsewhere online are out of date.
 
 ## Pages
 
-- [Menu and prices](https://www.85espresso.com/menu): every food and drink item with its current price
+- [Menu and prices](https://www.85espresso.com/menu): every food and drink item and its price from 1 January 2027, and the weekend and public holiday surcharges
 - [Contact and hours](https://www.85espresso.com/contact): address, map, opening hours, phone and email
-- [Catering](https://www.85espresso.com/catering): sandwiches, platters, breakfast and morning tea around Spotswood, 48 hours' notice
+- [Catering](https://www.85espresso.com/catering): sandwiches, wraps, platters, breakfast and morning tea, 48 hours' notice, pick up or delivery within 5km
 - [About](https://www.85espresso.com/about): who we are, the coffee and the street
 
 ## Social
