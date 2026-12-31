@@ -1,5 +1,5 @@
 // eighty five website, trial3_291226.
-// 1. "Open now" line and today's row in the hours table, in Melbourne time, from the hours the build wrote on <body>.
+// 1. "Open now" line and the hours table, in Melbourne time, from the hours the build wrote on <body>.
 // 2. Hides a dated notice (holiday hours) once its last day has passed.
 // 3. On the menu page, lights up Food or Drinks, whichever you are in.
 // 4. On the menu page, a tapped photo opens big, with the rest of that item's photos to swipe through.
@@ -32,22 +32,27 @@
       now: (parseInt(g.hour, 10) % 24) * 60 + parseInt(g.minute, 10)
     };
   }
-  function hoursFor(day) {
+  function specialOn(date) {
     for (var i = 0; i < H.special.length; i++) {
-      var s = H.special[i];
-      if (day.date >= s.from && day.date <= s.to) return [s.opens, s.closes];
+      if (date >= H.special[i].from && date <= H.special[i].to) return H.special[i];
     }
-    return H.days[day.day] || null;
+    return null;
+  }
+  function hoursFor(day) {
+    var s = specialOn(day.date);
+    return s ? [s.opens, s.closes] : H.days[day.day] || null;
   }
 
   function hoursUi() {
     if (!H || !window.Intl) return;
     var today = melbourne(0), tomorrow = melbourne(1), h = hoursFor(today), next = hoursFor(tomorrow);
 
-    var rows = document.querySelectorAll('tr[data-day="' + today.day + '"]');
+    // While holiday hours run every row shows them; the day after they end every row goes back to normal.
+    var rows = document.querySelectorAll('tr[data-day]'), holiday = specialOn(today.date);
     for (var i = 0; i < rows.length; i++) {
-      rows[i].className = 'is-today';
-      if (h) rows[i].cells[1].textContent = clock(h[0]) + ' to ' + clock(h[1]);
+      var name = rows[i].getAttribute('data-day'), r = holiday ? [holiday.opens, holiday.closes] : H.days[name];
+      if (name === today.day) rows[i].className = 'is-today';
+      if (r) rows[i].cells[1].textContent = clock(r[0]) + ' to ' + clock(r[1]);
     }
     var dated = document.querySelectorAll('[data-until]');
     for (var j = 0; j < dated.length; j++) {
@@ -104,7 +109,7 @@
     var links = document.querySelectorAll('.mi-pic[data-photos]');
     if (!links.length || !window.HTMLDialogElement) return;   // very old browsers just follow the link to the big photo
     function make(tag, cls, words) { var x = document.createElement(tag); x.className = cls; if (words) x.setAttribute('aria-label', words); if (tag === 'button') x.type = 'button'; return x; }
-    var box = make('dialog', 'viewer'), strip = make('div', 'viewer-strip'), foot = make('div', 'viewer-foot'), name = make('p', 'viewer-name'), count = make('p', 'viewer-count');
+    var box = make('dialog', 'viewer'), strip = make('div', 'viewer-strip'), foot = make('div', 'viewer-foot'), name = make('p', 'viewer-name'), count = make('p', 'viewer-count'), names = [];
     var shut = make('button', 'viewer-btn viewer-shut', 'Close'), prev = make('button', 'viewer-btn viewer-prev', 'Previous photo'), next = make('button', 'viewer-btn viewer-next', 'Next photo'), total = 0;
     shut.textContent = '\u00d7'; prev.textContent = '\u2039'; next.textContent = '\u203a';
     strip.tabIndex = -1;
@@ -116,6 +121,7 @@
     function at() { return Math.round(strip.scrollLeft / (strip.clientWidth || 1)); }
     function show() {
       var n = at();
+      name.textContent = names[n] || names[0];
       count.textContent = total > 1 ? (n + 1) + ' of ' + total : '';
       // dimmed, not disabled: a disabled button that has the focus swallows the arrow keys
       prev.setAttribute('aria-disabled', n <= 0); next.setAttribute('aria-disabled', n >= total - 1);
@@ -124,14 +130,14 @@
     function open(link) {
       var list = link.getAttribute('data-photos').split(' '), title = link.getAttribute('data-name');
       total = list.length;
+      names = link.getAttribute('data-captions') ? link.getAttribute('data-captions').split('|') : [title];   // two drinks on one line: each photo has its own name
       strip.textContent = '';
       list.forEach(function (src, i) {
         var im = document.createElement('img');
         im.src = src; im.width = 1000; im.height = 1000;
-        im.alt = title + (total > 1 ? ', photo ' + (i + 1) + ' of ' + total : '');
+        im.alt = (names[i] || title) + (total > 1 ? ', photo ' + (i + 1) + ' of ' + total : '');
         strip.appendChild(im);
       });
-      name.textContent = title;
       box.setAttribute('aria-label', title);
       prev.hidden = next.hidden = total < 2;
       box.showModal();

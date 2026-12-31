@@ -432,3 +432,96 @@ details p { padding: 0 0 16px; color: var(--graphite); max-width: 34em; font-siz
   body { padding: 0 }
   .street, .half-drinks, .find { background: none; color: var(--black) }
 }
+
+/* the favourite's other version (coconut Mont Blanc), smaller, under it in the same panel */
+.fav-two .kicker { order: -1 }   /* the label covers both drinks, so it sits above them */
+.fav-also { grid-column: 1 / -1; order: 4; margin-top: 12px; padding-top: 16px; border-top: 1.5px solid currentColor }
+.fav-also .fav-also-name { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; margin: 0; font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1.1 }
+.fav-also p { font-size: 16px; line-height: 1.4; margin: 6px 0 0; max-width: 24em; text-wrap: pretty }
+@media (min-width: 900px) { .half-drinks .fav-also .fav-also-name { justify-content: flex-start; gap: 28px } }
+
+/* ---------- menu photos: a small square beside each item, "photo coming soon" where there is none yet, and the switch that hides them */
+.tabs:has(.pics-switch) { grid-template-columns: 1fr 1fr auto }
+.pics-switch { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 0 0 6px; border: 0; background: transparent; color: var(--sand); font: 600 15px var(--body); cursor: pointer }
+.pics-switch i { position: relative; box-sizing: border-box; width: 42px; height: 26px; border: 2px solid var(--sand); border-radius: 99px }
+.pics-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--sand); transition: transform .15s }
+.pics-switch[aria-checked="true"] i { background: var(--sand) }
+.pics-switch[aria-checked="true"] i::after { transform: translateX(16px); background: var(--black) }
+.mi-pic { display: block; width: var(--tile); height: var(--tile); overflow: hidden; background: var(--sand); grid-column: 1; grid-row: 1 / span 4; align-self: start }
+.mi-pic img { display: block; width: 100%; height: 100%; object-fit: cover }
+.soon { display: grid; place-items: center; text-align: center; font-family: var(--display); font-size: 12px; line-height: 1.12; color: var(--black) }
+.soon span { max-width: 5.6em }
+.half-drinks .soon { background: var(--white) }
+.half { --tile: 74px }
+.half #sandwiches { --tile: 116px }
+.half #sandwiches .soon { font-size: 16px }
+body:not(.pics-off) .items .has-pic { grid-template-columns: var(--tile) 1fr auto; grid-template-rows: auto auto auto 1fr; column-gap: 14px }
+body:not(.pics-off) .items.sized .has-pic { grid-template-columns: var(--tile) 1fr 52px 52px }
+body:not(.pics-off) .items .has-pic .mi-name { grid-column: 2 }
+body:not(.pics-off) .items .has-pic .mi-desc, body:not(.pics-off) .items .has-pic .mi-opt { grid-column: 2 / -1 }
+body:not(.pics-off) .items.sized .has-pic .mi-price.one { grid-column: 3 / -1 }
+body:not(.pics-off) .fav-text.has-pic, body:not(.pics-off) .fav-also.has-pic { --tile: 116px; display: grid; grid-template-columns: var(--tile) 1fr auto; grid-template-rows: auto auto 1fr; gap: 6px 14px }
+body:not(.pics-off) .fav-text.has-pic > .mi-pic { grid-row: 2 / span 2 }
+body:not(.pics-off) .fav-text.has-pic > .fav-name > span:first-child { font-size: clamp(25px, 7.4vw, 40px); white-space: normal; align-self: start }
+body:not(.pics-off) .fav-text.has-pic > .fav-desc, body:not(.pics-off) .fav-also.has-pic > p { grid-column: 2 / -1 }
+body:not(.pics-off) .fav-text.has-pic > .kicker { grid-row: 1 }
+body:not(.pics-off) .fav-text.has-pic > .fav-also { grid-column: 1 / -1; grid-row: 5 }
+body:not(.pics-off) .fav-also.has-pic .fav-also-name { grid-column: 2 / -1; justify-content: space-between }
+body:not(.pics-off) .fav-also.has-pic > .mi-pic { grid-row: 1 / span 3 }
+body:not(.pics-off) .items .has-pic:not(:has(.mi-desc)) { grid-template-rows: auto; align-items: center }
+body:not(.pics-off) .items .has-pic:not(:has(.mi-desc)) .mi-pic { grid-row: 1 }
+.pics-off .mi-pic { display: none }
+@media (min-width: 1000px) { .half #sandwiches { --tile: 168px } .half { --tile: 84px } }
+@media (max-width: 359px) { .half #sandwiches { --tile: 96px } .pics-switch { font-size: 14px; gap: 5px } }
+.viewer-on { overflow: hidden }
+.viewer-on { overflow: hidden }
+.viewer { box-sizing: border-box; width: min(100vw - 24px, 100vh - 190px, 720px); width: min(100vw - 24px, 100dvh - 190px, 720px); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: var(--black); color: var(--sand) }
+.viewer::backdrop { background: rgba(27, 26, 24, .82) }
+.viewer-strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; outline: 0 }
+.viewer-strip::-webkit-scrollbar { display: none }
+.viewer-strip img { flex: 0 0 100%; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; scroll-snap-align: start; scroll-snap-stop: always; display: block; background: var(--sand) }
+.viewer-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 18px 16px }
+.viewer-name { font-family: var(--display); font-size: 21px; line-height: 1.15; margin: 0 }
+.viewer-count { font-family: var(--body); font-size: 14px; white-space: nowrap; margin: 0 }
+.viewer-btn { position: absolute; width: 48px; height: 48px; padding: 0 0 4px; border: 0; border-radius: 50%; background: var(--black); color: var(--sand); font: 400 30px/1 var(--body); cursor: pointer }
+.viewer-btn:focus-visible { outline: 3px solid var(--sand); outline-offset: -6px }
+.viewer-shut { top: 10px; right: 10px }
+.viewer-prev, .viewer-next { top: calc(50% - 50px) }
+.viewer-prev { left: 10px }
+.viewer-next { right: 10px }
+.viewer-btn[hidden] { display: none }
+.viewer-btn[aria-disabled="true"] { opacity: .35; cursor: default }
+
+/* ---------- specials: the first thing on the food or drinks menu while one is on, gone when none is */
+.specials { background: var(--black); color: var(--sand); margin-top: 24px; padding: 18px 18px 22px }
+.specials:not(:has(.spc:not([hidden]))) { display: none }
+.spc-label { font-size: 17px; line-height: 1.1; margin: 0 0 14px }
+.spc { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: baseline; align-content: start }
+.spc[hidden] { display: none }
+.spc + .spc { margin-top: 18px; padding-top: 18px; border-top: 1.5px solid var(--sand) }
+.spc-name { font-family: var(--display); font-weight: 400; font-size: clamp(25px, 7.4vw, 38px); line-height: 1.02; margin: 0; text-wrap: balance }
+.spc .mi-price { font-size: 20px; color: var(--sand) }
+.spc p, .spc .mi-opt { grid-column: 1 / -1; margin: 0; font-size: 16px; line-height: 1.4; max-width: 30em; color: var(--sand) }
+.spc .mi-pic { grid-column: 1 / -1; grid-row: auto; width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: 8px }
+@media (min-width: 700px) {
+  .specials { padding: 25px }
+  body:not(.pics-off) .spc.has-pic { grid-template-columns: 260px 1fr auto; grid-template-rows: auto auto 1fr; column-gap: 25px }
+  .spc .mi-pic { grid-column: 1; grid-row: 1 / span 3; margin: 0 }
+  body:not(.pics-off) .spc.has-pic p, body:not(.pics-off) .spc.has-pic .mi-opt { grid-column: 2 / -1 }
+}
+/* more than one photo behind this one */
+.mi-pic { position: relative }
+.mi-more { position: absolute; right: 0; bottom: 0; padding: 1px 6px; background: var(--black); color: var(--sand); font: 500 12px/1.5 var(--body) }
+.mi-more::before { content: attr(data-n) }
+
+/* ---------- the small lines under the big headings, lifted */
+.credit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 11px; font-family: var(--display); font-size: 21px; line-height: 1.1; color: var(--black) }
+.cb-logo { display: block; width: 222px; height: auto }
+.fav .kicker { font-family: var(--display); font-weight: 400; font-size: 21.5px; line-height: 1.15; margin-bottom: 4px }
+.half .sec-note { font-size: 17px }
+.bag .mi-name { font-size: 28px }
+.bag .mi-desc { font-size: 18px }
+.bag-size { font-size: 19px }
+.bag-size .mi-price { font-size: 20px }
+@media (max-width: 359px) { .cb-logo { width: 180px } .credit { font-size: 18px } }
+@media (min-width: 900px) { .credit { font-size: 28px; gap: 16px } .cb-logo { width: 320px } .fav .kicker { font-size: 25px } .bag .mi-name { font-size: 34px } .bag .mi-desc { font-size: 20px } .bag-size { font-size: 21px } .bag-size .mi-price { font-size: 22px } }
